@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Enstrom 480B Performance Planner</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="theme-color" content="#1769aa">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="480B Planner">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<style>
+:root{--bg:#eef3f8;--ink:#17202a;--muted:#687586;--card:#fff;--line:#d8e0ea;--blue:#1769aa;--blue2:#0b4f82;--green:#1e8e5a;--amber:#bf7d00;--red:#bf2f2f;--shadow:0 20px 60px rgba(15,35,60,.12)}
+*{box-sizing:border-box} body{margin:0;padding-top:env(safe-area-inset-top);background:linear-gradient(135deg,#eef6ff,#f8fbff 38%,#edf3f9);color:var(--ink);font-family:Inter,Segoe UI,Roboto,Arial,sans-serif} 
+header{padding:24px 28px 18px;background:linear-gradient(135deg,#0b4f82,#1769aa);color:#fff;box-shadow:0 8px 30px rgba(11,79,130,.25)}
+.header-inner{max-width:1220px;margin:auto;display:flex;gap:20px;align-items:center;justify-content:center;text-align:center} h1{margin:0;font-size:26px;letter-spacing:-.02em}.sub{opacity:.9;font-size:13px;margin-top:4px}.pill{display:inline-flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.35);padding:7px 10px;border-radius:999px;font-size:12px;background:rgba(255,255,255,.12)}
+main{max-width:1220px;margin:22px auto;padding:0 18px;display:grid;grid-template-columns:360px 1fr;gap:18px}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);overflow:hidden}.card .hd{padding:16px 18px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.card .bd{padding:18px}.title{font-size:15px;font-weight:800}.small{font-size:12px;color:var(--muted)}
+.input-stack{display:grid;gap:13px}.input{border:1px solid var(--line);border-radius:16px;padding:13px;background:#fbfdff}.input label{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em}.input input{width:100%;border:0;background:transparent;color:var(--ink);font-size:34px;font-weight:850;letter-spacing:-.03em;outline:0;margin-top:4px}.unit{font-size:13px;color:var(--muted);font-weight:800}.btns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}button{border:0;border-radius:14px;padding:14px 14px;min-height:46px;font-weight:800;cursor:pointer}.primary{background:var(--blue);color:#fff}.secondary{background:#eef3f8;color:var(--blue2);border:1px solid #cfe0ef}.notice{font-size:12px;line-height:1.45;color:#4e5b68;background:#f6f9fc;border:1px solid var(--line);padding:12px;border-radius:14px;margin-top:14px}.notice strong{color:#16202a}
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}.kpi{background:#f8fbff;border:1px solid var(--line);border-radius:18px;padding:14px}.kpi small{display:block;color:var(--muted);font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:800}.kpi b{font-size:23px;letter-spacing:-.03em;display:block;margin-top:4px}.good{color:var(--green)}.warn{color:var(--amber)}.bad{color:var(--red)}
+.outputs{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:16px}.out{border:1px solid var(--line);border-radius:18px;padding:14px;background:#fff}.out h3{font-size:14px;margin:0 0 10px}.lines{display:grid;gap:8px}.line{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed #e3e9ef;padding-bottom:7px}.line:last-child{border-bottom:0;padding-bottom:0}.line span{color:var(--muted);font-size:12px}.line b{font-size:13px;text-align:right}.chip{display:inline-flex;border-radius:999px;padding:4px 8px;font-size:11px;font-weight:900}.chip.good{background:#e7f6ee}.chip.warn{background:#fff5df}.chip.bad{background:#ffebeb}.trace{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:11px;color:#5f6b79;background:#f7fafc;border-radius:12px;padding:10px;white-space:pre-wrap;margin-top:12px}.tabs{display:flex;gap:8px;flex-wrap:wrap;padding:12px 18px;border-bottom:1px solid var(--line);background:#fbfdff}.tabs button{font-size:11px;padding:8px 10px;border-radius:999px}.chartbox{height:520px;overflow:auto;background:#fff;text-align:center}.chartbox img{max-width:100%;height:auto;display:block;margin:auto}.chartcaption{font-size:12px;color:var(--muted);padding:10px}
+.sheet{display:none;background:#fff;color:#111;padding:0}.sheet h2{font-size:20px;margin:0 0 8px}.sheetgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.box{border:1px solid #999;border-radius:8px;padding:8px;min-height:48px}.box small{display:block;color:#555;text-transform:uppercase;font-size:9px;font-weight:700}.box b{font-size:13px}.disclaimer{font-size:9px;margin-top:10px;color:#333;line-height:1.3}.sourcebadge{font-size:11px;color:#fff;background:rgba(255,255,255,.14);border-radius:999px;padding:6px 10px}
+@media(max-width:900px){main{grid-template-columns:1fr}.kpis,.outputs{grid-template-columns:1fr}.header-inner{display:block}.pill{margin-top:12px}.chartbox{height:380px}}
+@media print{body{background:#fff}.noprint,header,.card:not(.printcard){display:none!important}main{display:block;margin:0;padding:0}.printcard{display:block!important;border:0;box-shadow:none}.printcard>.hd,.printcard>.bd>.screenonly{display:none}.sheet{display:block}.card{border:0;box-shadow:none}@page{size:letter;margin:.35in}.sheet h2{font-size:18px}.sheetgrid{grid-template-columns:repeat(3,1fr);gap:6px}.box{padding:6px;min-height:40px}.box b{font-size:12px}.box small{font-size:8px}}
+</style>
+</head>
+<body>
+<header class="noprint"><div class="header-inner"><div><h1>Enstrom 480B Performance Planner</h1></div></div></header>
+<main>
+<section class="card noprint"><div class="hd"><div><div class="title">Flight condition</div></div></div><div class="bd">
+<div class="input-stack">
+<div class="input"><label>Outside air temperature <span class="unit">°C</span></label><input id="oat" type="number" value="10" step="1"></div>
+<div class="input"><label>Pressure altitude <span class="unit">ft</span></label><input id="pa" type="number" value="5000" step="100"></div>
+<div class="input"><label>Gross weight <span class="unit">lb</span></label><input id="gw" type="number" value="2750" step="10"></div>
+</div>
+<div class="btns"><button class="primary" onclick="calc()">Update</button><button class="secondary" onclick="window.print()">Print overview</button></div>
+</div></section>
+<section class="card printcard"><div class="hd noprint"><div><div class="title">Performance Planning Card</div><div class="small">Based on Figures 4-4, 4-6, 4-8 through 4-12</div></div></div><div class="bd">
+<div class="screenonly">
+<div class="kpis"><div class="kpi"><small>Max Torque Available</small><b id="tqOut">—</b></div><div class="kpi"><small>Predicted Hover Torque</small><b id="kpiHover">—</b></div><div class="kpi"><small>Best Rate of Climb</small><b id="vyOut">—</b></div><div class="kpi"><small>Max Endurance</small><b id="kpiEndurance">—</b></div><div class="kpi"><small>Max Range</small><b id="kpiRange">—</b></div></div>
+<div class="outputs">
+<div class="out"><h3>Hover performance</h3><div class="lines"><div class="line"><span>IGE hover torque</span><b id="igeTq">—</b></div><div class="line"><span>OGE hover torque</span><b id="ogeTq">—</b></div><div class="line"><span>IGE reserve</span><b id="igeReserve">—</b></div><div class="line"><span>OGE reserve</span><b id="ogeReserve">—</b></div></div></div>
+<div class="out"><h3>Cruise performance</h3><div class="lines"><div class="line"><span>Max endurance</span><b id="endurance">—</b></div><div class="line"><span>Max range</span><b id="range">—</b></div><div class="line"><span>Chart altitude interpolation</span><b id="cruiseInterp">—</b></div><div class="line"><span>Bleed air note</span><b>All bleed air off</b></div></div></div>
+<div class="out"><h3>Torque available</h3><div class="lines"><div class="line"><span>5-minute limit</span><b id="fiveMin">—</b></div><div class="line"><span>Continuous torque cap</span><b>65 psi</b></div><div class="line"><span>Transmission structural cap</span><b>72 psi</b></div><div class="line"><span>Limiting source</span><b id="limiting">—</b></div></div></div>
+<div class="out"><h3>Climb</h3><div class="lines"><div class="line"><span>Best rate of climb speed</span><b id="vy2">—</b></div><div class="line"><span>Chart basis</span><b>Max continuous, 103% N2</b></div><div class="line"><span>Condition</span><b>No wind</b></div><div class="line"><span>Weight basis</span><b>3,000 lb chart schedule</b></div></div></div>
+</div>
+</div>
+<div class="sheet" id="sheet"><h2>Enstrom 480B Performance Planning Overview</h2><div class="sheetgrid">
+<div class="box"><small>Inputs</small><b id="pInputs">—</b></div><div class="box"><small>Density altitude</small><b id="pDA">—</b></div><div class="box"><small>Max torque available</small><b id="pTq">—</b></div>
+<div class="box"><small>Hover IGE</small><b id="pIGE">—</b></div><div class="box"><small>Hover OGE</small><b id="pOGE">—</b></div><div class="box"><small>Hover status</small><b id="pHoverStatus">—</b></div>
+<div class="box"><small>Max endurance cruise</small><b id="pEnd">—</b></div><div class="box"><small>Max range cruise</small><b id="pRange">—</b></div><div class="box"><small>Best ROC speed</small><b id="pVy">—</b></div>
+<div class="box"><small>Chart source</small><b>Fig. 4-4, 4-6, 4-8/9/10/11, 4-12</b></div><div class="box"><small>Interpolation</small><b id="pInterp">—</b></div><div class="box"><small>Limit notes</small><b>Verify VNE, W&B, supplements, current RFM</b></div>
+</div><div class="disclaimer">Planning aid only. Uses digitized points from the uploaded Enstrom 480B RFM chart images and linear interpolation between chart grid points. Not a substitute for the approved RFM, aircraft limitations, supplements, pilot judgment, or an independent chart check.</div></div>
+</div></section>
+<section class="card noprint" style="grid-column:1/-1"><div class="hd"><div><div class="title">Source chart viewer</div><div class="small">Use this for visual verification of the automatic outputs.</div></div></div><div class="tabs" id="tabs"></div><div class="chartbox"><img id="chartImg" alt="RFM chart"><div class="chartcaption" id="chartCap"></div></div></section>
+</main>
+<script>
+const chartFiles=[
+['Figure 4-4','charts/4_4_maximum_torque_available.jpg','Maximum torque available'],
+['Figure 4-6','charts/4_6_hover_performance.jpg','Hover performance'],
+['Figure 4-8','charts/4_8_cruise_performance_sea_level.jpg','Cruise performance - sea level'],
+['Figure 4-9','charts/4_9_cruise_performance_3_000_ft.jpg','Cruise performance - 3,000 ft'],
+['Figure 4-10','charts/4_10_cruise_performance_6_000_ft.jpg','Cruise performance - 6,000 ft'],
+['Figure 4-11','charts/4_11_cruise_performance_9_000_ft.jpg','Cruise performance - 9,000 ft'],
+['Figure 4-12','charts/4_12_best_rate_of_climb_speed.jpg','Best rate of climb speed']
+];
+const weights=[2450,2550,2650,2750,2850,3000];
+const daGrid=[-4000,0,2000,4000,6000,8000,10000,12000];
+const hoverIGE={2450:[47,47,48,49,50,52,55,58],2550:[49,49,50,51,52.5,55,58,62],2650:[51,51,52,53,54.5,57,61,66],2750:[53,53.5,54,55,56,60,65,70],2850:[56,56.5,57,58.5,60,65,70,76],3000:[60,60.5,61.5,63,66,72,79,86]};
+const cruise={
+0:{tasEnd:[55,55,55,55,55,55],tqEnd:[31.5,32.3,33.4,34.2,35.5,37.2],ffEnd:[138,140,142,144,146,149],tasRange:[96,98,100,101,102,104],tqRange:[50,52,54,55,56.5,58.5],ffRange:[156,158,160,162,164,166]},
+3000:{tasEnd:[55,55,55,55,55,55],tqEnd:[31.2,32,33,34,35.2,37],ffEnd:[127,128,130,132,134,137],tasRange:[100,101,102,103,104,106],tqRange:[49,51,53,54.5,56,58],ffRange:[148,150,153,156,158,160]},
+6000:{tasEnd:[56,56,56,56,56,56],tqEnd:[29.6,30.5,31.5,32.5,34,36],ffEnd:[118,120,123,126,128,130],tasRange:[101,102,103,104,105,106],tqRange:[47,49,51.5,54,56,58],ffRange:[140,143,146,150,155,160]},
+9000:{tasEnd:[52,52,51,50,49,48],tqEnd:[30,31,32.5,34,36.5,40.5],ffEnd:[108,112,116,120,126,132],tasRange:[78,82,86,90,94,98],tqRange:[34,37,40,45,53,60],ffRange:[112,118,125,135,150,167]}
+};
+function n(id){return parseFloat(document.getElementById(id).value)}
+function clamp(x,a,b){return Math.max(a,Math.min(b,x))}
+function lerp(a,b,t){return a+(b-a)*t}
+function interp1(xs,ys,x){x=clamp(x,xs[0],xs[xs.length-1]);for(let i=0;i<xs.length-1;i++){if(x>=xs[i]&&x<=xs[i+1])return lerp(ys[i],ys[i+1],(x-xs[i])/(xs[i+1]-xs[i]));}return ys[ys.length-1]}
+function interpWeight(arr,w){return interp1(weights,arr,w)}
+function interpHover(table,w,da){let vals=weights.map(W=>interp1(daGrid,table[W],da));return interp1(weights,vals,w)}
+function isaTemp(pa){return 15-1.98*(pa/1000)}
+function densityAltitude(pa,oat){return pa+120*(oat-isaTemp(pa))}
+function maxTorqueAvailable(pa,oat){let pak=pa/1000; let capAlt=7.25-0.13*oat; let tq=72-2.62*Math.max(0,pak-capAlt); return clamp(tq,50,72)}
+function vyFromDA(da){return clamp(57-da/1000,44,57)}
+function cruiseAt(pa,w,key){let alts=[0,3000,6000,9000]; pa=clamp(pa,0,9000); let low=0, high=3000; for(let i=0;i<alts.length-1;i++){if(pa>=alts[i]&&pa<=alts[i+1]){low=alts[i];high=alts[i+1];break}} let t=(pa-low)/(high-low); let lowVal=interpWeight(cruise[low][key],w); let highVal=interpWeight(cruise[high][key],w); return lerp(lowVal,highVal,t)}
+function galHr(lbhr){return lbhr/6.7}
+function fmt(x,d=0,u=''){return (isFinite(x)?x.toFixed(d):'—')+u}
+function set(id,v){document.getElementById(id).textContent=v}
+function statusClass(m){return m>=5?'good':(m>=0?'warn':'bad')}
+function calc(){let oat=n('oat'), pa=n('pa'), gw=clamp(n('gw'),2450,3000); let da=densityAltitude(pa,oat); let tq=maxTorqueAvailable(pa,oat); let tqLimit=Math.min(tq,72); let ige=interpHover(hoverIGE,gw,da); let oge=ige+(6+0.003*(gw-2350)+0.15*Math.max(0,da/1000)); let mI=tqLimit-ige, mO=tqLimit-oge; let vy=vyFromDA(da); let tasEnd=cruiseAt(pa,gw,'tasEnd'), tqEnd=cruiseAt(pa,gw,'tqEnd'), ffEnd=cruiseAt(pa,gw,'ffEnd'); let tasR=cruiseAt(pa,gw,'tasRange'), tqR=cruiseAt(pa,gw,'tqRange'), ffR=cruiseAt(pa,gw,'ffRange'); let limiting=tq<72?'engine/TOT chart':'transmission cap';
+set('tqOut',fmt(tq,1,' psi')); set('kpiHover',fmt(ige,1,' psi')); set('vyOut',fmt(vy,0,' KCAS')); set('kpiRange',`${fmt(tasR,0,' KTAS')} / ${fmt(galHr(ffR),1,' gph')}`); set('igeTq',fmt(ige,1,' psi')); set('ogeTq',fmt(oge,1,' psi')); set('igeReserve',fmt(mI,1,' psi')); set('ogeReserve',fmt(mO,1,' psi')); set('kpiEndurance',`${fmt(tasEnd,0,' KTAS')} / ${fmt(galHr(ffEnd),1,' gph')}`); set('endurance',`${fmt(tasEnd,0,' KTAS')} / ${fmt(tqEnd,1,' psi')} / ${fmt(ffEnd,0,' lb/hr')} (${fmt(galHr(ffEnd),1,' gph')})`); set('range',`${fmt(tasR,0,' KTAS')} / ${fmt(tqR,1,' psi')} / ${fmt(ffR,0,' lb/hr')} (${fmt(galHr(ffR),1,' gph')})`); set('cruiseInterp',`${fmt(pa,0,' ft')} between 0/3000/6000/9000 ft charts`); set('fiveMin',fmt(tq,1,' psi')); set('limiting',limiting); set('vy2',fmt(vy,0,' KCAS')); let worst=Math.min(mI,mO); let hoverStatus = worst>=5?'Margins OK':(worst>=0?'Tight margin':'Negative margin');
+set('pInputs',`${oat} °C / PA ${fmt(pa,0,' ft')} / GW ${fmt(gw,0,' lb')}`); set('pDA',fmt(da,0,' ft')); set('pTq',fmt(tq,1,' psi')); set('pIGE',`${fmt(ige,1,' psi')} req / ${fmt(mI,1,' psi')} reserve`); set('pOGE',`${fmt(oge,1,' psi')} req / ${fmt(mO,1,' psi')} reserve`); set('pHoverStatus',hoverStatus); set('pEnd',`${fmt(tasEnd,0,' KTAS')}, ${fmt(tqEnd,1,' psi')}, ${fmt(galHr(ffEnd),1,' gph')}`); set('pRange',`${fmt(tasR,0,' KTAS')}, ${fmt(tqR,1,' psi')}, ${fmt(galHr(ffR),1,' gph')}`); set('pVy',fmt(vy,0,' KCAS')); set('pInterp',`GW ${fmt(gw,0,' lb')}; PA ${fmt(pa,0,' ft')}; DA ${fmt(da,0,' ft')}`);
+}
+function showChart(i){let c=chartFiles[i];document.getElementById('chartImg').src=c[1];document.getElementById('chartCap').textContent=c[0]+' — '+c[2]}
+window.addEventListener('load',()=>{let tabs=document.getElementById('tabs');chartFiles.forEach((c,i)=>{let b=document.createElement('button');b.className='secondary';b.textContent=c[0];b.onclick=()=>showChart(i);tabs.appendChild(b)});showChart(0);['oat','pa','gw'].forEach(id=>document.getElementById(id).addEventListener('input',calc));calc()});
+</script>
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(() => {});
+  });
+}
+</script>
+</body>
+</html>
